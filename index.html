@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Qaysar قيصر | Ultra-Luxury Fashion Maison</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #002b36; font-family: 'Inter', sans-serif; color: #fff; overflow-x: hidden; scroll-behavior: smooth; }
+    
+    /* custom cursor */
+    .custom-cursor { width: 8px; height: 8px; background: #a7ffeb; border-radius: 50%; position: fixed; pointer-events: none; z-index: 10000; transition: transform 0.08s; mix-blend-mode: difference; }
+    .cursor-trail { width: 42px; height: 42px; border: 1px solid rgba(167,255,235,0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transition: 0.12s ease; }
+    
+    /* scroll progress */
+    .scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 3px; background: linear-gradient(90deg, #14655b, #a7ffeb); z-index: 10001; transition: width 0.08s; }
+    
+    /* loading screen */
+    .loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #002b36; z-index: 20000; display: flex; justify-content: center; align-items: center; flex-direction: column; transition: opacity 1s cubic-bezier(0.77,0,0.18,1); }
+    .loading-logo { font-family: 'Cormorant Garamond', serif; font-size: 4.5rem; letter-spacing: 12px; color: #a7ffeb; text-shadow: 0 0 30px rgba(167,255,235,0.6); animation: pulseGlow 1.2s infinite alternate; }
+    @keyframes pulseGlow { 0% { opacity: 0.5; text-shadow: 0 0 0 #a7ffeb; } 100% { opacity: 1; text-shadow: 0 0 40px #a7ffeb; } }
+    .loading-bar { width: 220px; height: 2px; background: rgba(255,255,255,0.15); margin-top: 30px; overflow: hidden; border-radius: 4px; }
+    .loading-progress { width: 0%; height: 100%; background: linear-gradient(90deg, #14655b, #a7ffeb); transition: width 0.6s ease; }
+    
+    /* navbar */
+    .navbar { position: fixed; top: 0; left: 0; width: 100%; padding: 1.4rem 5%; display: flex; justify-content: space-between; align-items: center; z-index: 1000; transition: all 0.4s cubic-bezier(0.2,0.9,0.4,1.1); background: rgba(0,43,54,0.75); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(167,255,235,0.15); transform: translateY(0); }
+    .navbar.hidden { transform: translateY(-100%); }
+    .logo { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; letter-spacing: 3px; color: #a7ffeb; cursor: pointer; transition: 0.3s; }
+    .logo:hover { text-shadow: 0 0 15px #a7ffeb; letter-spacing: 5px; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links li a { color: #fff; text-decoration: none; font-weight: 400; font-size: 0.85rem; letter-spacing: 1px; transition: 0.3s; padding-bottom: 4px; position: relative; }
+    .nav-links li a::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0%; height: 1.5px; background: #a7ffeb; transition: 0.3s; }
+    .nav-links li a:hover::after, .nav-links li a.active::after { width: 100%; }
+    .nav-links li a:hover { color: #a7ffeb; }
+    .nav-icons { display: flex; gap: 1.8rem; align-items: center; }
+    .nav-icons i, .cart-icon { font-size: 1.2rem; cursor: pointer; transition: 0.3s; color: white; }
+    .nav-icons i:hover { color: #a7ffeb; transform: scale(1.05); }
+    .cart-count { background: #14655b; border-radius: 50%; width: 20px; height: 20px; font-size: 0.65rem; display: inline-flex; align-items: center; justify-content: center; margin-left: 5px; }
+    .hamburger { display: none; font-size: 1.5rem; cursor: pointer; }
+    .mobile-menu { position: fixed; top: 0; left: -100%; width: 75%; height: 100%; background: rgba(0,30,38,0.98); backdrop-filter: blur(25px); z-index: 2000; padding: 6rem 2rem; transition: 0.4s ease-in-out; display: flex; flex-direction: column; gap: 1.8rem; border-right: 1px solid rgba(167,255,235,0.2); }
+    .mobile-menu.active { left: 0; }
+    .mobile-menu a { color: white; text-decoration: none; font-size: 1.2rem; letter-spacing: 1px; transition: 0.2s; }
+    .mobile-menu a:hover { color: #a7ffeb; padding-left: 10px; }
+    
+    /* Hero parallax */
+    .hero { height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .hero-bg { position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; background: url('https://images.pexels.com/photos/1671867/pexels-photo-1671867.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover; filter: brightness(0.45); transform: scale(1); transition: transform 0.2s ease-out; z-index: -2; }
+    .hero-overlay { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(0,43,54,0.4), #002b36cc); z-index: -1; }
+    .hero-content { z-index: 2; animation: fadeInUp 1.2s ease; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    .hero-content h1 { font-family: 'Cormorant Garamond', serif; font-size: 6rem; letter-spacing: 12px; color: #fff; text-shadow: 0 0 25px rgba(0,0,0,0.5); }
+    .typing-text { font-size: 1.3rem; letter-spacing: 5px; color: #a7ffeb; margin: 1rem 0; min-height: 65px; font-weight: 300; }
+    .btn-group { margin-top: 2rem; display: flex; gap: 1.8rem; justify-content: center; }
+    .btn-primary, .btn-outline { padding: 1rem 2.2rem; border: none; font-weight: 600; cursor: pointer; transition: all 0.3s; font-size: 0.9rem; letter-spacing: 1px; border-radius: 40px; }
+    .btn-primary { background: #14655b; color: white; box-shadow: 0 4px 15px rgba(20,101,91,0.4); }
+    .btn-outline { background: transparent; border: 1px solid #a7ffeb; color: #a7ffeb; backdrop-filter: blur(5px); }
+    .btn-primary:hover, .btn-outline:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.3); background: #1a786b; }
+    
+    /* Floating particles */
+    .particle { position: absolute; background: rgba(167,255,235,0.3); border-radius: 50%; pointer-events: none; animation: floatParticle 14s infinite linear; }
+    @keyframes floatParticle { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.6; } 90% { opacity: 0.6; } 100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; } }
+    
+    /* Sections reveal */
+    section { padding: 100px 5%; opacity: 0; transform: translateY(35px); transition: all 0.9s cubic-bezier(0.2,0.9,0.4,1.1); }
+    section.revealed { opacity: 1; transform: translateY(0); }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; text-align: center; margin-bottom: 3rem; color: #a7ffeb; letter-spacing: 2px; font-weight: 500; }
+    
+    /* Cards */
+    .features-grid, .products-grid, .collections-grid, .reviews-grid, .offers-grid, .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+    .feature-card, .product-card, .collection-card, .review-card, .offer-card, .contact-card { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border-radius: 28px; padding: 1.8rem; transition: all 0.4s; border: 1px solid rgba(167,255,235,0.2); text-align: center; cursor: pointer; }
+    .feature-card:hover, .product-card:hover, .collection-card:hover { transform: translateY(-8px) scale(1.02); border-color: #a7ffeb; box-shadow: 0 25px 40px rgba(0,0,0,0.4), 0 0 20px rgba(167,255,235,0.2); }
+    .product-img { width: 100%; height: 300px; object-fit: cover; border-radius: 20px; transition: transform 0.5s; }
+    .product-card:hover .product-img { transform: scale(1.04); }
+    .badge { background: #14655b; padding: 4px 14px; border-radius: 40px; font-size: 0.7rem; position: absolute; top: 15px; left: 15px; font-weight: 500; }
+    .badge.new { background: #a7ffeb; color: #002b36; }
+    .price { font-size: 1.3rem; color: #a7ffeb; font-weight: 600; }
+    .stock-warning { font-size: 0.7rem; color: #ffb347; margin-top: 5px; }
+    
+    /* Cart sidebar */
+    .cart-sidebar { position: fixed; top: 0; right: -500px; width: 450px; height: 100%; background: #0a2a32; backdrop-filter: blur(25px); z-index: 3000; transition: 0.4s cubic-bezier(0.2,0.9,0.4,1.1); padding: 2rem; box-shadow: -10px 0 40px rgba(0,0,0,0.6); overflow-y: auto; }
+    .cart-sidebar.open { right: 0; }
+    
+    /* Modal */
+    .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(15px); z-index: 4000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: 0.3s; }
+    .modal.active { visibility: visible; opacity: 1; }
+    .modal-content { background: #002b36; max-width: 650px; width: 90%; padding: 2rem; border-radius: 32px; border: 1px solid #a7ffeb; max-height: 85vh; overflow-y: auto; }
+    
+    /* Countdown */
+    .countdown { font-size: 2.2rem; font-weight: bold; color: #a7ffeb; text-align: center; margin: 20px 0; font-family: monospace; letter-spacing: 5px; text-shadow: 0 0 8px rgba(167,255,235,0.5); }
+    
+    /* Newsletter */
+    .newsletter { background: linear-gradient(135deg, #002b36, #083c46); text-align: center; border-radius: 48px; margin: 40px 5%; padding: 3rem 2rem; }
+    .newsletter input { padding: 1rem; width: 320px; background: rgba(255,255,255,0.08); border: 1px solid #a7ffeb; color: white; border-radius: 60px; outline: none; transition: 0.3s; margin-right: 10px; }
+    .newsletter input:focus { border-color: #a7ffeb; box-shadow: 0 0 20px rgba(167,255,235,0.3); }
+    
+    /* Footer */
+    footer { background: #021f26; padding: 3rem 5% 2rem; border-top: 1px solid #14655b; margin-top: 3rem; }
+    .footer-divider { width: 80px; height: 2px; background: linear-gradient(90deg, #a7ffeb, #14655b); margin: 20px auto; border-radius: 2px; }
+    .footer-bottom { text-align: center; font-weight: 300; font-size: 0.75rem; letter-spacing: 1.5px; opacity: 0.7; transition: 0.3s; }
+    .footer-bottom:hover { opacity: 1; text-shadow: 0 0 8px #a7ffeb; }
+    
+    .scroll-top { position: fixed; bottom: 30px; right: 30px; background: rgba(20,101,91,0.8); backdrop-filter: blur(8px); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 99; opacity: 0; transition: 0.3s; border: 1px solid #a7ffeb; }
+    .scroll-top.visible { opacity: 1; }
+    
+    @media (max-width: 768px) { .hero-content h1 { font-size: 3rem; letter-spacing: 6px; } .cart-sidebar { width: 100%; right: -100%; } .nav-links { display: none; } .hamburger { display: block; } .section-title { font-size: 2rem; } .newsletter input { width: 90%; margin-bottom: 15px; } .btn-group { flex-direction: column; align-items: center; gap: 1rem; } }
+  </style>
+</head>
+<body>
+<div class="custom-cursor"></div>
+<div class="cursor-trail"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+<div class="loading-screen" id="loadingScreen"><div class="loading-logo">QAYSAR قيصر</div><div class="loading-bar"><div class="loading-progress" id="loadProgress"></div></div></div>
+
+<div class="navbar" id="navbar"><div class="logo" id="logoClick">QAYSAR قيصر</div><ul class="nav-links"><li><a href="#home" class="nav-link">Home</a></li><li><a href="#shop" class="nav-link">Shop</a></li><li><a href="#collections" class="nav-link">Collections</a></li><li><a href="#offers" class="nav-link">Offers</a></li><li><a href="#about" class="nav-link">About</a></li><li><a href="#reviews" class="nav-link">Reviews</a></li><li><a href="#contact" class="nav-link">Contact</a></li></ul><div class="nav-icons"><i class="fas fa-search" id="searchIcon"></i><div style="position:relative; cursor:pointer" id="cartIcon"><i class="fas fa-shopping-bag"></i><span class="cart-count" id="cartCount">0</span></div><div class="hamburger" id="hamburger"><i class="fas fa-bars"></i></div></div></div>
+<div class="mobile-menu" id="mobileMenu"><a href="#home">Home</a><a href="#shop">Shop</a><a href="#collections">Collections</a><a href="#offers">Offers</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></div>
+
+<main>
+  <section id="home" class="hero"><div class="hero-bg" id="heroBg"></div><div class="hero-overlay"></div><div class="hero-content"><h1>QAYSAR</h1><div class="typing-text" id="typingText"></div><div class="btn-group"><button class="btn-primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Now</button><button class="btn-outline" onclick="document.getElementById('collections').scrollIntoView({behavior:'smooth'})">Explore Collection</button></div></div><div id="particlesContainer" style="position:absolute; inset:0; pointer-events:none; overflow:hidden;"></div></section>
+  
+  <section><h2 class="section-title">L'Artisanat d'Excellence</h2><div class="features-grid"><div class="feature-card"><i class="fas fa-gem" style="font-size:2.5rem;color:#a7ffeb"></i><h3>Premium Quality</h3><p>Finest materials</p></div><div class="feature-card"><i class="fas fa-truck-fast"></i><h3>Fast Delivery</h3><p>Express worldwide</p></div><div class="feature-card"><i class="fas fa-shield-alt"></i><h3>Trusted Maison</h3><p>Heritage since 2020</p></div><div class="feature-card"><i class="fas fa-lock"></i><h3>Secure Payment</h3><p>Encrypted transactions</p></div><div class="feature-card"><i class="fas fa-crown"></i><h3>Exclusive Collections</h3><p>Limited drops</p></div><div class="feature-card"><i class="fas fa-smile"></i><h3>Client Satisfaction</h3><p>24/7 concierge</p></div></div></section>
+
+  <section id="shop"><h2 class="section-title">The Atelier Collection</h2><div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:2rem; justify-content:center;"><input type="text" id="searchProduct" placeholder="Search creations..." style="padding:12px 20px; background:#0a2a32; border:1px solid #14655b; color:white; border-radius:40px; width:260px;"><select id="sortSelect" style="background:#0a2a32; border:1px solid #14655b; color:white; border-radius:40px; padding:12px;"><option value="default">Sort by</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select><select id="categoryFilter" style="background:#0a2a32; border:1px solid #14655b; color:white; border-radius:40px; padding:12px;"><option value="all">All Categories</option><option value="Hoodies">Hoodies</option><option value="Jackets">Jackets</option><option value="Shirts">Shirts</option><option value="Sneakers">Sneakers</option></select></div><div class="products-grid" id="productsGrid"></div></section>
+
+  <section id="offers"><h2 class="section-title">Exclusive Limited Offer</h2><div class="countdown" id="countdownTimer">13:00:00</div><div class="offers-grid"><div class="offer-card"><i class="fas fa-percent fa-2x" style="color:#a7ffeb"></i><h3>20% OFF</h3><p>Entire Collection</p></div><div class="offer-card"><i class="fas fa-gift fa-2x"></i><h3>Buy 2 Get 1</h3><p>Select Items</p></div><div class="offer-card"><i class="fas fa-truck fa-2x"></i><h3>Free Delivery</h3><p>Above $250</p></div><div class="offer-card"><i class="fas fa-crown fa-2x"></i><h3>VIP Member</h3><p>Extra 15%</p></div></div></section>
+
+  <section id="collections"><h2 class="section-title">Curated Capsules</h2><div class="collections-grid"><div class="collection-card" data-collection="Streetwear"><i class="fas fa-hoodie fa-2x"></i><h3>Streetwear Archive</h3><button class="btn-outline explore-collection">Explore</button></div><div class="collection-card" data-collection="Minimal"><i class="fas fa-tshirt fa-2x"></i><h3>Minimal Essence</h3><button class="btn-outline explore-collection">Explore</button></div><div class="collection-card" data-collection="Black Edition"><i class="fas fa-gem fa-2x"></i><h3>Black Edition</h3><button class="btn-outline explore-collection">Explore</button></div><div class="collection-card" data-collection="Essentials"><i class="fas fa-watch fa-2x"></i><h3>Luxury Essentials</h3><button class="btn-outline explore-collection">Explore</button></div></div></section>
+
+  <section id="about"><h2 class="section-title">The Qaysar Philosophy</h2><div style="max-width:800px; margin:auto; text-align:center; font-size:1.2rem; line-height:1.7; font-weight:300;">Qaysar is more than a fashion brand — it represents confidence, elegance, and modern identity. Built with passion and creativity, Qaysar delivers premium fashion designed for those who want to stand out with style and class. Every collection reflects luxury, comfort, and timeless aesthetics.</div></section>
+
+  <section id="reviews"><h2 class="section-title">Connoisseurs Speak</h2><div class="reviews-grid" id="reviewsGrid"></div></section>
+
+  <div class="newsletter"><h2 class="section-title">The Inner Circle</h2><input type="email" id="newsEmail" placeholder="Your email address"><button class="btn-primary" id="subscribeBtn">Subscribe</button><div id="newsMessage"></div></div>
+
+  <section id="contact"><h2 class="section-title">Concierge Service</h2><div class="contact-grid"><div class="contact-card" id="copyEmail"><i class="fas fa-envelope fa-2x"></i><p>contact.qaysar@gmail.com</p><small>Click to copy</small></div><div class="contact-card"><i class="fas fa-map-marker-alt fa-2x"></i><p>Kashigonj, Haji Market</p></div><div class="contact-card"><i class="fab fa-instagram fa-2x"></i><p>Instagram — Coming Soon</p></div></div><div style="margin-top:40px; height:200px; background:rgba(20,101,91,0.2); border-radius:28px; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(5px);"><i class="fas fa-map-marker-alt" style="margin-right:12px;"></i> Luxury Atelier — Bespoke Location Preview</div></section>
+</main>
+
+<footer><div class="footer-divider"></div><div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:2rem; text-align:center;"><div><h4>QAYSAR</h4><p>Haute Couture Vision</p></div><div><h4>Legal</h4><p>Privacy | Terms | Shipping</p></div><div><h4>Connect</h4><i class="fab fa-facebook" style="margin:0 8px; cursor:pointer;"></i><i class="fab fa-instagram" style="margin:0 8px; cursor:pointer;"></i><i class="fab fa-discord" style="margin:0 8px; cursor:pointer;"></i></div></div><div class="footer-divider"></div><div class="footer-bottom">@2026 Qaysar. All rights reserved.<br>Under Opus Groupe</div></footer>
+
+<div class="cart-sidebar" id="cartSidebar"><h3>Your Cart</h3><div id="cartItems"></div><hr><div id="cartTotal">Total: $0</div><input type="text" id="promoCode" placeholder="Promo code" style="width:100%; padding:10px; margin-top:12px; background:#0a2a32; border:1px solid #a7ffeb; border-radius:40px;"><button id="applyPromo" style="margin-top:8px; background:#14655b; border:none; padding:8px; border-radius:40px; color:white;">Apply</button><button class="btn-primary" id="checkoutBtn" style="margin-top:20px; width:100%;">Secure Checkout</button></div>
+<div class="modal" id="productModal"><div class="modal-content" id="modalContent"></div></div>
+<div class="scroll-top" id="scrollTop"><i class="fas fa-arrow-up"></i></div>
+
+<script>
+  const products = [
+    { id:1, name:"Onyx Hoodie", category:"Hoodies", collection:"Streetwear", price:189, oldPrice:249, img:"https://images.pexels.com/photos/1598507/pexels-photo-1598507.jpeg?auto=compress&cs=tinysrgb&w=400", rating:5, stock:4, discount:true, isNew:false, isLimited:true },
+    { id:2, name:"Silk Oversized", category:"Shirts", collection:"Minimal", price:129, oldPrice:189, img:"https://images.pexels.com/photos/1192609/pexels-photo-1192609.jpeg?auto=compress&cs=tinysrgb&w=400", rating:5, stock:8, discount:true, isNew:true },
+    { id:3, name:"Gold Label Jacket", category:"Jackets", collection:"Black Edition", price:399, oldPrice:599, img:"https://images.pexels.com/photos/2892554/pexels-photo-2892554.jpeg?auto=compress&cs=tinysrgb&w=400", rating:5, stock:2, discount:true, isLimited:true },
+    { id:4, name:"Minimalist Shirt", category:"Shirts", collection:"Minimal", price:159, oldPrice:0, img:"https://images.pexels.com/photos/1043474/pexels-photo-1043474.jpeg?auto=compress&cs=tinysrgb&w=400", rating:4, stock:12, discount:false },
+    { id:5, name:"Street Cargo Pants", category:"Pants", collection:"Streetwear", price:179, oldPrice:229, img:"https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg?auto=compress&cs=tinysrgb&w=400", rating:5, stock:5, discount:true },
+    { id:6, name:"Phantom Sneakers", category:"Sneakers", collection:"Essentials", price:299, oldPrice:399, img:"https://images.pexels.com/photos/1598508/pexels-photo-1598508.jpeg?auto=compress&cs=tinysrgb&w=400", rating:5, stock:3, discount:true, isLimited:true }
+  ];
+  let cart = [];
+  
+  function showNotification(msg, isError=false) { let div=document.createElement("div"); div.innerText=msg; div.style.position="fixed"; div.style.bottom="25px"; div.style.right="25px"; div.style.background=isError?"#8b3a3a":"#14655b"; div.style.padding="14px 28px"; div.style.borderRadius="50px"; div.style.zIndex="11000"; div.style.backdropFilter="blur(12px)"; div.style.border="1px solid #a7ffeb"; div.style.fontWeight="500"; document.body.appendChild(div); setTimeout(()=>div.remove(),2500); }
+  
+  function addToCart(id, qty=1) { let prod=products.find(p=>p.id===id); let existing=cart.find(i=>i.id===id); if(existing) existing.qty+=qty; else cart.push({...prod, qty}); updateCartUI(); showNotification(`Added ${prod.name} to cart`); }
+  function removeFromCart(id) { if(confirm("Remove this luxury item from your cart?")) { cart=cart.filter(i=>i.id!==id); updateCartUI(); showNotification("Item removed"); } }
+  function updateCartUI() { let container=document.getElementById("cartItems"); if(cart.length===0) container.innerHTML="<div style='text-align:center;padding:50px'><i class='fas fa-shopping-bag' style='font-size:3rem;opacity:0.5'></i><p>Your cart is empty</p></div>"; else container.innerHTML=cart.map(item=>`<div style="display:flex; justify-content:space-between; margin:15px 0;"><span>${item.name} x${item.qty}</span><span>$${item.price*item.qty}</span><button class="remove-item" data-id="${item.id}" style="background:none;border:none;color:#ffb347;cursor:pointer;">✕</button></div>`).join('');
+    document.querySelectorAll('.remove-item').forEach(btn=>btn.addEventListener('click',()=>removeFromCart(parseInt(btn.dataset.id))));
+    let total=cart.reduce((s,i)=>s+(i.price*i.qty),0); document.getElementById("cartTotal").innerHTML=`Subtotal: $${total}<br>VAT (10%): $${(total*0.1).toFixed(2)}<br><strong>Total: $${(total*1.1).toFixed(2)}</strong>`; document.getElementById("cartCount").innerText=cart.reduce((s,i)=>s+i.qty,0);
+  }
+  function openModal(id) { let prod=products.find(p=>p.id===id); let modal=document.getElementById("productModal"); document.getElementById("modalContent").innerHTML=`<h2 style="font-family:'Cormorant Garamond'">${prod.name}</h2><img src="${prod.img}" width="100%" style="border-radius:20px; margin:15px 0;"><p>${prod.category} | Premium Italian Fabric | Limited availability</p><p>Sizes: XS S M L XL</p><div>Qty: <input type="number" id="qtyModal" value="1" min="1" max="10" style="width:80px; padding:8px; margin-left:10px;"></div><button id="modalAddCart" class="btn-primary" style="margin-top:20px;">Add to Cart</button><button id="closeModalBtn" class="btn-outline" style="margin-left:12px;">Close</button>`; modal.classList.add("active"); document.getElementById("modalAddCart").onclick=()=>{ let qty=parseInt(document.getElementById("qtyModal").value); addToCart(prod.id,qty); modal.classList.remove("active"); }; document.getElementById("closeModalBtn").onclick=()=>modal.classList.remove("active"); }
+  
+  function renderProducts() { let search=document.getElementById("searchProduct").value.toLowerCase(); let sort=document.getElementById("sortSelect").value; let cat=document.getElementById("categoryFilter").value; let filtered=products.filter(p=>p.name.toLowerCase().includes(search) && (cat==="all"||p.category===cat)); if(sort==="low") filtered.sort((a,b)=>a.price-b.price); if(sort==="high") filtered.sort((a,b)=>b.price-a.price); let grid=document.getElementById("productsGrid"); grid.innerHTML=filtered.map(p=>`<div class="product-card"><div style="position:relative;">${p.isNew?'<span class="badge new">New</span>':''}${p.isLimited?'<span class="badge" style="background:#a7ffeb; color:#002b36;">Limited</span>':''}<img class="product-img" src="${p.img}" loading="lazy"></div><h3>${p.name}</h3><div class="stars">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</div><div class="price">$${p.price} ${p.oldPrice?`<span style="text-decoration:line-through;font-size:0.9rem;opacity:0.7;">$${p.oldPrice}</span>`:''}</div>${p.stock<=3?`<div class="stock-warning">Only ${p.stock} left</div>`:''}<div><button class="add-to-cart" data-id="${p.id}"><i class="fas fa-shopping-bag"></i> Add</button><button class="quick-view" data-id="${p.id}">Quick View</button></div></div>`).join('');
+    document.querySelectorAll('.add-to-cart').forEach(btn=>btn.addEventListener('click',()=>addToCart(parseInt(btn.dataset.id))));
+    document.querySelectorAll('.quick-view').forEach(btn=>btn.addEventListener('click',()=>openModal(parseInt(btn.dataset.id))));
+  }
+  
+  // Typing animation
+  const phrases=["Luxury Fashion Redefined", "Timeless Elegance", "Artisanal Craftsmanship"];
+  let idx=0, charIdx=0; const typingEl=document.getElementById("typingText");
+  function typeEffect() { if(!typingEl) return; if(charIdx<phrases[idx].length) { typingEl.innerHTML+=phrases[idx].charAt(charIdx); charIdx++; setTimeout(typeEffect,90); } else { setTimeout(()=>{ typingEl.innerHTML=""; charIdx=0; idx=(idx+1)%phrases.length; typeEffect(); },2200); } }
+  typeEffect();
+  
+  // Parallax hero
+  window.addEventListener("mousemove",(e)=>{ let x=(e.clientX/window.innerWidth-0.5)*18; let y=(e.clientY/window.innerHeight-0.5)*18; document.getElementById("heroBg")?.style.setProperty("transform",`scale(1.05) translate(${x}px,${y}px)`); });
+  
+  // Particles
+  for(let i=0;i<70;i++){ let p=document.createElement("div"); p.className="particle"; let size=Math.random()*5+2; p.style.width=size+"px"; p.style.height=size+"px"; p.style.left=Math.random()*100+"%"; p.style.animationDelay=Math.random()*14+"s"; p.style.animationDuration=9+Math.random()*12+"s"; document.getElementById("particlesContainer")?.appendChild(p); }
+  
+  // Countdown 13h
+  let end=Date.now()+13*3600*1000; setInterval(()=>{ let diff=Math.max(0,end-Date.now()); let h=Math.floor(diff/3600000); let m=Math.floor((diff%3600000)/60000); let s=Math.floor((diff%60000)/1000); document.getElementById("countdownTimer").innerHTML=`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')} Remaining`; },1000);
+  
+  // Reviews
+  const reviews=[{name:"Arif Hasan",text:"Qaysar er quality honestly onek premium. Fabric, fitting, packaging sob kichu luxury feel dey.",rating:5,verified:true},{name:"Sadia Rahman",text:"Ami online theke onek brand try korchi, but Qaysar er design and finishing totally different level.",rating:5,verified:true},{name:"Nabil Chowdhury",text:"Streetwear collection ta amazing. Premium vibe and comfortable fitting duita e perfect.",rating:5,verified:true}];
+  document.getElementById("reviewsGrid").innerHTML=reviews.map(r=>`<div class="review-card"><i class="fas fa-user-circle fa-2x"></i><h3>${r.name} ${r.verified?'<i class="fas fa-check-circle" style="color:#a7ffeb;font-size:0.8rem;"></i>':''}</h3><div class="stars">${'★'.repeat(r.rating)}</div><p>"${r.text}"</p></div>`).join('');
+  
+  // Newsletter
+  document.getElementById("subscribeBtn").addEventListener("click",()=>{ let email=document.getElementById("newsEmail").value; if(email.includes("@")&&email.includes(".")){ showNotification("Welcome to the Inner Circle"); document.getElementById("newsEmail").value=""; } else showNotification("Enter a valid email",true); });
+  
+  // Copy email
+  document.getElementById("copyEmail")?.addEventListener("click",()=>{ navigator.clipboard.writeText("contact.qaysar@gmail.com"); showNotification("Email copied to clipboard"); });
+  
+  // Checkout
+  document.getElementById("checkoutBtn").addEventListener("click",()=>{ if(cart.length){ if(confirm("Proceed with your luxury purchase?")){ showNotification("Order confirmed! Thank you for choosing Qaysar."); cart=[]; updateCartUI(); document.getElementById("cartSidebar").classList.remove("open"); } } else showNotification("Cart is empty",true); });
+  
+  // Navbar scroll hide/show + reveal sections
+  let lastScroll=0; window.addEventListener("scroll",()=>{ let current=window.scrollY; let navbar=document.getElementById("navbar"); if(current>lastScroll&&current>120) navbar.classList.add("hidden"); else navbar.classList.remove("hidden"); lastScroll=current; document.getElementById("scrollProgress").style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+"%"; document.querySelectorAll("section").forEach(s=>{ let rect=s.getBoundingClientRect(); if(rect.top<window.innerHeight-100) s.classList.add("revealed"); }); });
+  document.querySelectorAll("section").forEach(s=>{ if(s.getBoundingClientRect().top<window.innerHeight-100) s.classList.add("revealed"); });
+  
+  document.getElementById("logoClick").addEventListener("click",()=>document.getElementById("home").scrollIntoView({behavior:"smooth"}));
+  document.querySelectorAll(".explore-collection").forEach(btn=>{ btn.addEventListener("click",(e)=>{ let col=btn.closest(".collection-card")?.dataset.collection; if(col){ document.getElementById("searchProduct").value=col; renderProducts(); document.getElementById("shop").scrollIntoView({behavior:"smooth"}); } }); });
+  document.getElementById("hamburger").addEventListener("click",()=>document.getElementById("mobileMenu").classList.toggle("active"));
+  document.querySelectorAll(".mobile-menu a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mobileMenu").classList.remove("active")));
+  document.getElementById("cartIcon").addEventListener("click",()=>document.getElementById("cartSidebar").classList.toggle("open"));
+  document.getElementById("searchProduct").addEventListener("input",renderProducts);
+  document.getElementById("sortSelect").addEventListener("change",renderProducts);
+  document.getElementById("categoryFilter").addEventListener("change",renderProducts);
+  document.getElementById("scrollTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+  window.addEventListener("scroll",()=>document.getElementById("scrollTop").classList.toggle("visible",window.scrollY>300));
+  
+  // Loading screen
+  let prog=0; let loadInt=setInterval(()=>{ prog+=25; document.getElementById("loadProgress").style.width=prog+"%"; if(prog>=100){ clearInterval(loadInt); setTimeout(()=>{ document.getElementById("loadingScreen").style.opacity="0"; setTimeout(()=>document.getElementById("loadingScreen").style.display="none",1000); },400); } },140);
+  
+  // Custom cursor
+  const cursor=document.querySelector(".custom-cursor"); const trail=document.querySelector(".cursor-trail"); document.addEventListener("mousemove",(e)=>{ cursor.style.transform=`translate(${e.clientX-4}px, ${e.clientY-4}px)`; trail.style.transform=`translate(${e.clientX-20}px, ${e.clientY-20}px)`; });
+  
+  renderProducts(); updateCartUI();
+</script>
+</body>
+</html>
